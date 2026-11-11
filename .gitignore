@@ -1,4 +1,5 @@
 /.idea/
 /docs/MCD_BFF.drawio
 /docs/.$MCD_BFF.drawio.bkp
-/docs/MLD_BFF.mwb.bak
+.env
+/node_modules/

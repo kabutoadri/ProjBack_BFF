@@ -1,0 +1,38 @@
+
+openapi: 3.0.3
+
+info:
+  title: BFF - Bibliothèque Familiale Forever
+  description: API REST permettant de gérer une bibliothèque familiale partagée.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Serveur local de développement
+
+paths:
+  /api/health:
+    get:
+      summary: Vérifier le fonctionnement de l'API
+      description: Vérifie que l'API et la connexion à MySQL fonctionnent.
+      tags:
+        - Health
+      responses:
+        '200':
+          description: API et base de données opérationnelles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: OK
+                  message:
+                    type: string
+                    example: BFF API is running
+                  database:
+                    type: string
+                    example: connected
+        '503':
+          description: Base de données indisponible.
