@@ -1,6 +1,8 @@
 import express from "express";
 import {db_members} from "../models/member.model.js";
 import {isValidEmail} from "../validators/member.validator.js";
+import { updateProfile } from '../controllers/member.controller.js';
+import { authenticateToken } from '../middlewares/auth.middleware.js';
 
 // Router des membres
 const membersRouter = express.Router();
@@ -35,5 +37,7 @@ membersRouter.post("/register", async (req, res) => {
         res.status(500).json({error: error.message});
     }
 });
+// Modification du profil
+membersRouter.patch('/me', authenticateToken, updateProfile);
 
 export default membersRouter;
