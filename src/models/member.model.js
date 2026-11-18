@@ -5,7 +5,7 @@ import { pool } from '../config/database.js';
 const db_members = {
 
     // =========================================
-    // AUTHENTIFICATION ET INSCRIPTION
+    // INSCRIPTION ET AUTHENTIFICATION
     // =========================================
 
     // Création d'un membre
@@ -38,7 +38,7 @@ const db_members = {
     },
 
     // =========================================
-    // GESTION DU PROFIL (US-05 / US-06)
+    // CONSULTATION ET MODIFICATION DU PROFIL
     // =========================================
 
     // Récupération d'un membre par son identifiant
@@ -68,8 +68,6 @@ const db_members = {
 
     // Modification des informations d'un membre
     updateProfile: async (id, data) => {
-
-        // Liste blanche des colonnes modifiables
         const allowedColumns = {
             firstname: 'firstname',
             lastname: 'lastname',

@@ -1,22 +1,26 @@
-
 openapi: 3.0.3
-
 info:
   title: BFF - Bibliothèque Familiale Forever
-  description: API REST permettant de gérer une bibliothèque familiale partagée.
+  description: API REST permettant de gérer une bibliothèque familiale partagée et les comptes de ses membres.
   version: 1.0.0
 
 servers:
   - url: http://localhost:3000
     description: Serveur local de développement
 
+tags:
+  - name: Health
+    description: Vérification du fonctionnement de l'API
+  - name: Members
+    description: Inscription, authentification et gestion des profils membres
+
 paths:
   /api/health:
     get:
-      summary: Vérifier le fonctionnement de l'API
-      description: Vérifie que l'API et la connexion à MySQL fonctionnent.
       tags:
         - Health
+      summary: Vérifier le fonctionnement de l'API
+      description: Vérifie que l'API fonctionne et peut communiquer avec MySQL.
       responses:
         '200':
           description: API et base de données opérationnelles.
@@ -35,4 +39,341 @@ paths:
                     type: string
                     example: connected
         '503':
-          description: Base de données indisponible.
+          description: API disponible mais base de données inaccessible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/members/register:
+    post:
+      tags:
+        - Members
+      summary: Créer un compte membre
+      description: Permet à un nouvel utilisateur de créer un compte dans la bibliothèque familiale.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRegistration'
+            example:
+              firstname: Marc
+              lastname: Schilter
+              email: marc@example.com
+              password: MonMotDePasse123
+      responses:
+        '201':
+          description: Compte membre créé avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Membre créé avec succès.
+                  member:
+                    $ref: '#/components/schemas/Member'
+        '400':
+          description: Données manquantes ou adresse e-mail invalide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Adresse e-mail déjà utilisée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erreur interne du serveur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/members/login:
+    post:
+      tags:
+        - Members
+      summary: Authentifier un membre
+      description: Vérifie les identifiants du membre et retourne un JWT permettant d'accéder aux routes protégées.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: marc@example.com
+              password: MonMotDePasse123
+      responses:
+        '200':
+          description: Authentification réussie.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Membre connecté.
+                  token:
+                    type: string
+                    description: Jeton JWT à utiliser pour les routes protégées.
+        '400':
+          description: Adresse e-mail ou mot de passe manquant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Identifiants incorrects.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erreur interne du serveur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/members/me:
+    get:
+      tags:
+        - Members
+      summary: Consulter son profil
+      description: Retourne les informations personnelles du membre authentifié. Le mot de passe n'est jamais retourné.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil récupéré avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  member:
+                    $ref: '#/components/schemas/Member'
+              example:
+                member:
+                  id: 1
+                  firstname: Marc
+                  lastname: Schilter
+                  email: marc@example.com
+        '401':
+          description: Authentification requise, token invalide ou expiré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Membre introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erreur interne du serveur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Members
+      summary: Modifier son profil
+      description: Permet au membre authentifié de modifier son prénom, son nom, son adresse e-mail ou son mot de passe. Seuls les champs transmis sont modifiés.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+            examples:
+              modificationIdentite:
+                summary: Modifier le prénom et le nom
+                value:
+                  firstname: Marc
+                  lastname: Schilter
+              modificationEmail:
+                summary: Modifier l'adresse e-mail
+                value:
+                  email: nouveau@example.com
+              modificationPassword:
+                summary: Modifier le mot de passe
+                value:
+                  password: NouveauMotDePasse123
+              modificationComplete:
+                summary: Modifier plusieurs informations
+                value:
+                  firstname: Marc
+                  lastname: Schilter
+                  email: marc@example.com
+                  password: NouveauMotDePasse123
+      responses:
+        '200':
+          description: Profil modifié avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Profil modifié avec succès.
+                  member:
+                    $ref: '#/components/schemas/Member'
+        '400':
+          description: Données invalides ou aucun champ à modifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentification requise, token invalide ou expiré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Membre introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Adresse e-mail déjà utilisée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erreur interne du serveur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Jeton JWT obtenu lors de la connexion. Swagger ajoute automatiquement le préfixe Bearer.
+
+  schemas:
+    Member:
+      type: object
+      description: Informations publiques d'un membre. Le mot de passe n'est jamais inclus.
+      properties:
+        id:
+          type: integer
+          example: 1
+        firstname:
+          type: string
+          maxLength: 45
+          example: Marc
+        lastname:
+          type: string
+          maxLength: 45
+          example: Schilter
+        email:
+          type: string
+          format: email
+          maxLength: 45
+          example: marc@example.com
+      required:
+        - id
+        - firstname
+        - lastname
+        - email
+
+    MemberRegistration:
+      type: object
+      description: Informations nécessaires à la création d'un compte.
+      properties:
+        firstname:
+          type: string
+          maxLength: 45
+          example: Marc
+        lastname:
+          type: string
+          maxLength: 45
+          example: Schilter
+        email:
+          type: string
+          format: email
+          maxLength: 45
+          example: marc@example.com
+        password:
+          type: string
+          format: password
+          example: MonMotDePasse123
+      required:
+        - firstname
+        - lastname
+        - email
+        - password
+
+    LoginRequest:
+      type: object
+      description: Identifiants nécessaires à l'authentification.
+      properties:
+        email:
+          type: string
+          format: email
+          example: marc@example.com
+        password:
+          type: string
+          format: password
+          example: MonMotDePasse123
+      required:
+        - email
+        - password
+
+    ProfileUpdate:
+      type: object
+      description: Champs modifiables du profil. Au moins un champ doit être renseigné.
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        firstname:
+          type: string
+          minLength: 1
+          maxLength: 45
+          example: Marc
+        lastname:
+          type: string
+          minLength: 1
+          maxLength: 45
+          example: Schilter
+        email:
+          type: string
+          format: email
+          maxLength: 45
+          example: nouveau@example.com
+        password:
+          type: string
+          format: password
+          example: NouveauMotDePasse123
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Une erreur est survenue.
+        details:
+          type: object
+          additionalProperties:
+            type: string

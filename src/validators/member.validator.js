@@ -1,9 +1,7 @@
-<<<<<<< HEAD
 
-// Vérification du format d'une adresse e-mail
-=======
+import validator from 'node:util';
+
 // Validation du format de l'email
->>>>>>> origin/main
 function isValidEmail(email) {
     if (typeof email !== 'string') {
         return false;
@@ -20,7 +18,6 @@ function validateProfileUpdate(data) {
     const errors = {};
     const values = {};
 
-    // Champs autorisés à la modification
     const allowedFields = [
         'firstname',
         'lastname',
@@ -37,7 +34,7 @@ function validateProfileUpdate(data) {
         };
     }
 
-    // Vérification des champs non autorisés
+    // Vérification des champs autorisés
     Object.keys(data).forEach(key => {
         if (!allowedFields.includes(key)) {
             errors[key] = 'Ce champ ne peut pas être modifié.';
@@ -90,7 +87,7 @@ function validateProfileUpdate(data) {
     if (Object.hasOwn(data, 'password')) {
         if (
             typeof data.password !== 'string' ||
-            data.password.length === 0
+            !data.password.trim()
         ) {
             errors.password = 'Mot de passe invalide.';
         } else {
@@ -98,7 +95,7 @@ function validateProfileUpdate(data) {
         }
     }
 
-    // Vérification qu'au moins un champ est renseigné
+    // Au moins un champ doit être renseigné
     if (Object.keys(data).length === 0) {
         errors.body = 'Aucune information à modifier.';
     }

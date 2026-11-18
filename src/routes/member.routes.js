@@ -1,23 +1,74 @@
-import express from "express";
-import {db_members} from "../models/member.model.js";
-import {isValidEmail} from "../validators/member.validator.js";
-<<<<<<< HEAD
-import { updateProfile } from '../controllers/member.controller.js';
-import { authenticateToken } from '../middlewares/auth.middleware.js';
-=======
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
->>>>>>> origin/main
+
+import express from 'express';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+
+import { db_members } from '../models/member.model.js';
+import { isValidEmail } from '../validators/member.validator.js';
+
+import {
+    getProfile,
+    updateProfile
+} from '../controllers/member.controller.js';
 
 // Router des membres
 const membersRouter = express.Router();
 
-//inscription
-membersRouter.post("/register", async (req, res) => {
+// =========================================
+// MIDDLEWARE D'AUTHENTIFICATION
+// =========================================
+
+function authenticateToken(req, res, next) {
+
+    // Récupération du token
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({
+            error: 'Authentification requise.'
+        });
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    try {
+        // Vérification du JWT
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        // Vérification de la présence de l'identifiant
+        if (!decoded.userId) {
+            return res.status(401).json({
+                error: 'Token invalide.'
+            });
+        }
+
+        // Informations du membre authentifié
+        req.user = {
+            id: decoded.userId
+        };
+
+        next();
+
+    } catch (error) {
+        return res.status(401).json({
+            error: 'Token invalide ou expiré.'
+        });
+    }
+}
+
+// =========================================
+// INSCRIPTION
+// =========================================
+
+membersRouter.post('/register', async (req, res) => {
+
     try {
         const member = req.body;
 
-        // Vérifie la présence des champs obligatoires.
+        // Vérification des champs obligatoires
         if (
             typeof member.firstname !== 'string' || !member.firstname.trim() ||
             typeof member.lastname !== 'string' || !member.lastname.trim() ||
@@ -25,53 +76,117 @@ membersRouter.post("/register", async (req, res) => {
             typeof member.password !== 'string' || !member.password.trim()
         ) {
             return res.status(400).json({
-                error: 'Tous les champs sont obligatoires'
+                error: 'Tous les champs sont obligatoires.'
             });
         }
 
-        // format de l'email
-        if (isValidEmail(member.email)) {
-            const newContact = await db_members.createMember(member.firstname, member.lastname, member.email, member.password);
-            const message = `Le contact ${newContact.firstname} ${newContact.lastname} a bien été créé !`;
-            res.json({message: message, contact: newContact});
+        // Vérification de l'email
+        if (!isValidEmail(member.email)) {
+            return res.status(400).json({
+                error: "Format de l'adresse e-mail incorrect."
+            });
         }
-        else{
-            res.status(401).json({error: "Format de l'email incorrect"});
-        }
-    } catch (error) {
-        res.status(500).json({error: error.message});
-    }
-});
-// Modification du profil
-membersRouter.patch('/me', authenticateToken, updateProfile);
 
-//login
-membersRouter.post("/login", async (req, res) => {
-    try {
-        const memberInfo = req.body;
-        const member = await db_members.getMemberByEmail(memberInfo.email);
-        if (member === undefined) {
-            //Pour la sécurité le message ne décrit pas l'erreur
-            res.status(401).json({error: "Login / mot de passe incorrects"});
-        } else {
-            //compare les hash
-            const isPwdValid = await bcrypt.compare(req.body.password, member.password)
-            if (!isPwdValid) {
-                res.status(401).json({error: "Login / mot de passe incorrects"});
-            } else {
-                //le token a trois parties : 1. algo de chiffrement (symetric par défaut), 2. le payload (data) and 3. signature
-                //le token est encodé en base64
-                const token = jwt.sign(
-                    { userId: member.id },
-                    process.env.JWT_SECRET,
-                    { expiresIn: process.env.JWT_EXPIRES_IN }
-                )
-                res.status(200).json({message: 'membre connecté', token: token});
-            }
-        }
+        const newMember = await db_members.createMember(
+            member.firstname.trim(),
+            member.lastname.trim(),
+            member.email.trim(),
+            member.password
+        );
+
+        return res.status(201).json({
+            message: 'Membre créé avec succès.',
+            member: newMember
+        });
+
     } catch (error) {
-        res.status(500).json({error: error.message});
+        console.error('Erreur inscription:', error);
+
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                error: 'Cette adresse e-mail est déjà utilisée.'
+            });
+        }
+
+        return res.status(500).json({
+            error: 'Une erreur interne est survenue.'
+        });
     }
 });
+
+// =========================================
+// CONNEXION
+// =========================================
+
+membersRouter.post('/login', async (req, res) => {
+
+    try {
+        const { email, password } = req.body;
+
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string' ||
+            !email.trim() ||
+            !password
+        ) {
+            return res.status(400).json({
+                error: 'Email et mot de passe obligatoires.'
+            });
+        }
+
+        const member = await db_members.getMemberByEmail(email.trim());
+
+        if (!member) {
+            return res.status(401).json({
+                error: 'Login / mot de passe incorrects.'
+            });
+        }
+
+        // Comparaison du mot de passe avec son hash
+        const isPwdValid = await bcrypt.compare(
+            password,
+            member.password
+        );
+
+        if (!isPwdValid) {
+            return res.status(401).json({
+                error: 'Login / mot de passe incorrects.'
+            });
+        }
+
+        // Génération du JWT
+        const token = jwt.sign(
+            { userId: member.id },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: process.env.JWT_EXPIRES_IN || '1d'
+            }
+        );
+
+        return res.status(200).json({
+            message: 'Membre connecté.',
+            token
+        });
+
+    } catch (error) {
+        console.error('Erreur connexion:', error);
+
+        return res.status(500).json({
+            error: 'Une erreur interne est survenue.'
+        });
+    }
+});
+
+// =========================================
+// US-05 - CONSULTER SON PROFIL
+// =========================================
+
+membersRouter.get('/me', authenticateToken, getProfile);
+
+// =========================================
+// US-06 - MODIFIER SON PROFIL
+// =========================================
+
+membersRouter.patch('/me', authenticateToken, updateProfile);
 
 export default membersRouter;

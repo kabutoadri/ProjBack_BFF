@@ -1,19 +1,49 @@
 
-import { updateMemberProfile } from '../services/member.service.js';
+import {
+    getMemberProfile,
+    updateMemberProfile
+} from '../services/member.service.js';
+
 import { validateProfileUpdate } from '../validators/member.validator.js';
 
-// Modification du profil d'un membre
+// =========================================
+// US-05 - CONSULTATION DU PROFIL
+// =========================================
+
+export async function getProfile(req, res) {
+
+    try {
+        const memberId = req.user.id;
+
+        const member = await getMemberProfile(memberId);
+
+        return res.status(200).json({
+            member
+        });
+
+    } catch (error) {
+        console.error('Erreur consultation profil:', error);
+
+        if (error.code === 'MEMBER_NOT_FOUND') {
+            return res.status(404).json({
+                error: 'Membre introuvable.'
+            });
+        }
+
+        return res.status(500).json({
+            error: 'Une erreur interne est survenue.'
+        });
+    }
+}
+
+// =========================================
+// US-06 - MODIFICATION DU PROFIL
+// =========================================
+
 export async function updateProfile(req, res) {
 
     try {
-        // Récupérer l'identifiant du membre authentifié
-        const memberId = req.user?.id;
-
-        if (!memberId) {
-            return res.status(401).json({
-                error: 'Authentification requise.'
-            });
-        }
+        const memberId = req.user.id;
 
         // Valider les données reçues
         const validation = validateProfileUpdate(req.body);
@@ -39,14 +69,12 @@ export async function updateProfile(req, res) {
     } catch (error) {
         console.error('Erreur modification profil:', error);
 
-        // Membre inexistant
         if (error.code === 'MEMBER_NOT_FOUND') {
             return res.status(404).json({
                 error: 'Membre introuvable.'
             });
         }
 
-        // Adresse email déjà utilisée
         if (
             error.code === 'EMAIL_ALREADY_USED' ||
             error.code === 'ER_DUP_ENTRY'
@@ -56,7 +84,6 @@ export async function updateProfile(req, res) {
             });
         }
 
-        // Erreur serveur
         return res.status(500).json({
             error: 'Une erreur interne est survenue.'
         });

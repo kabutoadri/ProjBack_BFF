@@ -2,7 +2,27 @@
 import bcrypt from 'bcrypt';
 import { db_members } from '../models/member.model.js';
 
-// Modification du profil d'un membre
+// =========================================
+// US-05 - CONSULTATION DU PROFIL
+// =========================================
+
+export async function getMemberProfile(memberId) {
+
+    const member = await db_members.findById(memberId);
+
+    if (!member) {
+        const error = new Error('Membre introuvable.');
+        error.code = 'MEMBER_NOT_FOUND';
+        throw error;
+    }
+
+    return member;
+}
+
+// =========================================
+// US-06 - MODIFICATION DU PROFIL
+// =========================================
+
 export async function updateMemberProfile(memberId, data) {
 
     // Vérifier que le membre existe
