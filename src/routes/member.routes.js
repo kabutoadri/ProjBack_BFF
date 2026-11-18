@@ -6,10 +6,7 @@ import jwt from 'jsonwebtoken';
 import { db_members } from '../models/member.model.js';
 import { isValidEmail } from '../validators/member.validator.js';
 
-import {
-    getProfile,
-    updateProfile
-} from '../controllers/member.controller.js';
+import {getProfile,updateProfile,deleteProfile} from '../controllers/member.controller.js';
 
 // Router des membres
 const membersRouter = express.Router();
@@ -178,15 +175,21 @@ membersRouter.post('/login', async (req, res) => {
 });
 
 // =========================================
-// US-05 - CONSULTER SON PROFIL
+// CONSULTER SON PROFIL
 // =========================================
 
 membersRouter.get('/me', authenticateToken, getProfile);
 
 // =========================================
-// US-06 - MODIFIER SON PROFIL
+// MODIFIER SON PROFIL
 // =========================================
 
 membersRouter.patch('/me', authenticateToken, updateProfile);
 
 export default membersRouter;
+
+// =========================================
+// SUPPRIMER SON COMPTE
+// =========================================
+
+membersRouter.delete('/me', authenticateToken, deleteProfile);

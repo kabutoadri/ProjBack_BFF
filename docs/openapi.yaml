@@ -1,4 +1,5 @@
 openapi: 3.0.3
+
 info:
   title: BFF - Bibliothèque Familiale Forever
   description: API REST permettant de gérer une bibliothèque familiale partagée et les comptes de ses membres.
@@ -12,7 +13,7 @@ tags:
   - name: Health
     description: Vérification du fonctionnement de l'API
   - name: Members
-    description: Inscription, authentification et gestion des profils membres
+    description: Inscription, authentification et gestion des profils des membres
 
 paths:
   /api/health:
@@ -263,13 +264,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+    delete:
+      tags:
+        - Members
+      summary: Supprimer son compte
+      description: Supprime le compte du membre authentifié ainsi que ses associations avec les livres. Les livres du catalogue sont conservés.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Compte supprimé avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Votre compte a été supprimé avec succès.
+        '401':
+          description: Authentification requise, token invalide ou expiré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Membre introuvable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erreur interne du serveur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Jeton JWT obtenu lors de la connexion. Swagger ajoute automatiquement le préfixe Bearer.
+      description: Saisir le JWT obtenu lors de la connexion.
 
   schemas:
     Member:

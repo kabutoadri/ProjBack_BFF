@@ -65,3 +65,21 @@ export async function updateMemberProfile(memberId, data) {
     // Retourner le profil actualisé
     return await db_members.findById(memberId);
 }
+// =========================================
+// US-07 - SUPPRESSION DU COMPTE
+// =========================================
+
+export async function deleteMemberAccount(memberId) {
+
+    // Supprimer le compte et ses associations
+    const deleted = await db_members.deleteMemberAccount(memberId);
+
+    // Vérifier que le membre existait
+    if (!deleted) {
+        const error = new Error('Membre introuvable.');
+        error.code = 'MEMBER_NOT_FOUND';
+        throw error;
+    }
+
+    return true;
+}

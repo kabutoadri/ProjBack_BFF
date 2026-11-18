@@ -94,7 +94,60 @@ const db_members = {
         );
 
         return result.affectedRows > 0;
+    },
+    
+    // Suppression du compte et de ses associations
+    deleteMemberAccount: async (id) => {
+
+        // Récupération d'une connexion pour la transaction
+        const connection = await pool.getConnection();
+
+        try {
+            // Début de la transaction
+            await connection.beginTransaction();
+
+            // Vérifier que le membre existe et verrouiller sa ligne
+            const [members] = await connection.execute(
+                'SELECT id FROM members WHERE id = ? FOR UPDATE',
+                [id]
+            );
+
+            // Aucun membre trouvé
+            if (members.length === 0) {
+                await connection.rollback();
+                return false;
+            }
+
+            // Supprimer les associations du membre avec ses livres
+            await connection.execute(
+                'DELETE FROM members_has_books WHERE member_id = ?',
+                [id]
+            );
+
+            // Supprimer le compte du membre
+            const [result] = await connection.execute(
+                'DELETE FROM members WHERE id = ?',
+                [id]
+            );
+
+            // Valider la transaction
+            await connection.commit();
+
+            return result.affectedRows > 0;
+
+        } catch (error) {
+
+            // Annuler les opérations en cas d'erreur
+            await connection.rollback();
+
+            throw error;
+
+        } finally {
+            // Libérer la connexion
+            connection.release();
+        }
     }
 };
+
 
 export { db_members };
