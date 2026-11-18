@@ -18,33 +18,50 @@ app.use(express.json());
 // SWAGGER - DOCUMENTATION DE L'API
 // =========================================
 
+// =========================================
+// SWAGGER - DOCUMENTATION DE L'API
+// =========================================
+
 const swaggerPath = path.join(
     __dirname,
     '../docs/openapi.yaml'
 );
 
 if (fs.existsSync(swaggerPath)) {
-    const swaggerFile = fs.readFileSync(swaggerPath, 'utf8');
+    try {
+        const swaggerFile = fs.readFileSync(swaggerPath, 'utf8');
 
-    if (swaggerFile.trim()) {
-        const swaggerDocument = YAML.parse(swaggerFile);
+        if (swaggerFile.trim()) {
+            const swaggerDocument = YAML.parse(swaggerFile);
 
-        if (swaggerDocument && swaggerDocument.openapi) {
-            app.use(
-                '/api-docs',
-                swaggerUi.serve,
-                swaggerUi.setup(swaggerDocument)
-            );
+            if (swaggerDocument && swaggerDocument.openapi) {
+                app.use(
+                    '/api-docs',
+                    swaggerUi.serve,
+                    swaggerUi.setup(swaggerDocument)
+                );
 
-            console.log('Documentation Swagger disponible.');
+                console.log('Documentation Swagger disponible.');
+
+            } else {
+                console.warn(
+                    'Le fichier OpenAPI ne contient pas une spécification valide.'
+                );
+            }
+
         } else {
-            console.warn(
-                'Le fichier OpenAPI ne contient pas une spécification valide.'
-            );
+            console.warn('Le fichier openapi.yaml est vide.');
         }
-    } else {
-        console.warn('Le fichier openapi.yaml est vide.');
+
+    } catch (error) {
+        console.error(
+            'Erreur lors du chargement de Swagger :',
+            error.message
+        );
     }
+
+} else {
+    console.warn('Le fichier openapi.yaml est introuvable.');
 }
 
 // =========================================
