@@ -4,8 +4,12 @@ import { pool } from '../config/database.js';
 
 const db_members = {
 
+    // =========================================
+    // AUTHENTIFICATION ET INSCRIPTION
+    // =========================================
+
     // Création d'un membre
-    createUser: async (firstname, lastname, email, password) => {
+    createMember: async (firstname, lastname, email, password) => {
         const hashPwd = await bcrypt.hash(password, 10);
 
         const [result] = await pool.execute(
@@ -22,6 +26,20 @@ const db_members = {
             email
         };
     },
+
+    // Récupération d'un membre par son adresse e-mail
+    getMemberByEmail: async (email) => {
+        const [rows] = await pool.execute(
+            'SELECT * FROM members WHERE email = ?',
+            [email]
+        );
+
+        return rows[0] || null;
+    },
+
+    // =========================================
+    // GESTION DU PROFIL (US-05 / US-06)
+    // =========================================
 
     // Récupération d'un membre par son identifiant
     findById: async (id) => {

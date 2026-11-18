@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 
 // Vérification du format d'une adresse e-mail
+=======
+// Validation du format de l'email
+>>>>>>> origin/main
 function isValidEmail(email) {
     if (typeof email !== 'string') {
         return false;
