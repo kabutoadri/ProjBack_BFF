@@ -1,11 +1,17 @@
+import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pool } from './config/database.js';
+import membersRouter from './routes/member.routes.js';
 
-const express = require('express');
-const swaggerUi = require('swagger-ui-express');
-const YAML = require('yaml');
-const fs = require('node:fs');
-const path = require('node:path');
+// Récupère le chemin complet du fichier app.js.
+const __filename = fileURLToPath(import.meta.url);
 
-const { pool } = require('./config/database');
+// Récupère le dossier contenant app.js.
+const __dirname = path.dirname(__filename);
 
 // Initialisation d'Express
 const app = express();
@@ -13,10 +19,6 @@ const app = express();
 // Configuration générale
 app.disable('x-powered-by');
 app.use(express.json());
-
-// =========================================
-// SWAGGER - DOCUMENTATION DE L'API
-// =========================================
 
 // =========================================
 // SWAGGER - DOCUMENTATION DE L'API
@@ -94,6 +96,9 @@ app.get('/api/health', async (req, res) => {
 // Les routes seront ajoutées ici.
 // =========================================
 
+// utilise le router pour gérer les routes liées aux membres
+app.use('/api/members', membersRouter);
+
 // =========================================
 // GESTION DES ROUTES INEXISTANTES
 // =========================================
@@ -105,4 +110,4 @@ app.use((req, res) => {
     });
 });
 
-module.exports = app;
+export default app;
