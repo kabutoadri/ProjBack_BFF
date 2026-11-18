@@ -9,6 +9,19 @@ const membersRouter = express.Router();
 membersRouter.post("/register", async (req, res) => {
     try {
         const member = req.body;
+
+        // Vérifie la présence des champs obligatoires.
+        if (
+            typeof member.firstname !== 'string' || !member.firstname.trim() ||
+            typeof member.lastname !== 'string' || !member.lastname.trim() ||
+            typeof member.email !== 'string' || !member.email.trim() ||
+            typeof member.password !== 'string' || !member.password.trim()
+        ) {
+            return res.status(400).json({
+                error: 'Tous les champs sont obligatoires'
+            });
+        }
+
         // format de l'email
         if (isValidEmail(member.email)) {
             const newContact = await db_members.createUser(member.firstname, member.lastname, member.email, member.password);
