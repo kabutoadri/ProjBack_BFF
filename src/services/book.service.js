@@ -118,3 +118,12 @@ export async function createBookForMember(
 export async function getAllBooks() {
     return await db_books.getAllBooks();
 }
+
+
+// =========================================
+// US-10 - CONSULTER LES DETAILS D'UN LIVRE
+// =========================================
+
+export async function getBookDetails(bookId) {
+    return await db_books.getBookById(bookId);
+}

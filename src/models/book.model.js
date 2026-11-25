@@ -2,7 +2,8 @@
 import { pool } from '../config/database.js';
 
 const db_books = {
-    // Récupération d'un membre par son adresse e-mail
+
+        // Récupération d'un membre par son adresse e-mail
     getAllBooks: async () => {
         const [rows] = await pool.execute(`
             SELECT books.*, members_has_books.member_id
@@ -10,9 +11,34 @@ const db_books = {
             INNER JOIN members_has_books
             ON books.id = members_has_books.book_id
             `);
+            return rows;
     },
+ 
 
-    // Recherche des livres ayant un titre similaire
+ // =========================================
+// US-10 - CONSULTER LES DETAILS D'UN LIVRE
+// =========================================
+
+    // Récupération d'un livre par son identifiant
+    getBookById: async (bookId) => {
+
+        const [rows] = await pool.execute(`
+            SELECT
+                books.*,
+                members.id AS addedById,
+                members.firstname,
+                members.lastname
+            FROM books
+            LEFT JOIN members_has_books
+                ON books.id = members_has_books.book_id
+            LEFT JOIN members
+                ON members_has_books.member_id = members.id
+            WHERE books.id = ?
+        `, [bookId]);
+
+        return rows[0] || null;
+    },
+            // Recherche des livres ayant un titre similaire
     findPotentialDuplicates: async (title) => {
 
         const [rows] = await pool.execute(

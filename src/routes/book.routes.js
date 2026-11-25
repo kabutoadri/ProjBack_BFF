@@ -1,6 +1,5 @@
 import express from 'express';
-import {getBooks} from "../controllers/book.controller.js";
-import { createBook } from '../controllers/book.controller.js';
+import {getBooks, getBookById, createBook } from '../controllers/book.controller.js';
 import { authenticateToken } from '../middlewares/auth.middleware.js';
 
 
@@ -8,12 +7,21 @@ import { authenticateToken } from '../middlewares/auth.middleware.js';
 const booksRouter = express.Router();
 
 // =========================================
-// CONSULTER TOUT LES LIVRES
+// US-09 CONSULTER TOUT LES LIVRES
 // =========================================
 
 booksRouter.get('/', authenticateToken, getBooks);
 
+
+// =========================================
+// US-10 - CONSULTER LES DETAILS D'UN LIVRE
+// =========================================
+
+booksRouter.get('/:id', authenticateToken, getBookById);
+
+// =========================================
 // US-08 - AJOUTER UN LIVRE
+// =========================================
 booksRouter.post('/', authenticateToken, createBook);
 
 export default booksRouter;

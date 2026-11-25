@@ -1,6 +1,5 @@
-import {getAllBooks} from "../services/book.service.js";
+import {getAllBooks, getBookDetails, createBookForMember } from '../services/book.service.js';
 import { validateBookCreation } from '../validators/book.validator.js';
-import { createBookForMember } from '../services/book.service.js';
 
 // Consultations de tous les livres
 export async function getBooks(req, res) {
@@ -79,6 +78,49 @@ export async function createBook(req, res) {
                 error: 'Un livre avec ces informations existe déjà.'
             });
         }
+
+        return res.status(500).json({
+            error: 'Une erreur interne est survenue.'
+        });
+    }
+}
+
+
+// =========================================
+// US-10 - CONSULTER LES DETAILS D'UN LIVRE
+// =========================================
+
+export async function getBookById(req, res) {
+
+    try {
+
+        // Récupération de l'identifiant dans l'URL
+        const bookId = Number(req.params.id);
+
+        // Vérification de l'identifiant
+        if (!Number.isSafeInteger(bookId) || bookId <= 0) {
+            return res.status(400).json({
+                error: 'Identifiant du livre invalide.'
+            });
+        }
+
+        // Recherche du livre
+        const book = await getBookDetails(bookId);
+
+        // Vérification de l'existence du livre
+        if (!book) {
+            return res.status(404).json({
+                error: 'Livre introuvable.'
+            });
+        }
+
+        return res.status(200).json({
+            book
+        });
+
+    } catch (error) {
+
+        console.error('Erreur consultation du livre:', error);
 
         return res.status(500).json({
             error: 'Une erreur interne est survenue.'

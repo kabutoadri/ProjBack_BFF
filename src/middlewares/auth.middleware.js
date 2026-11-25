@@ -16,7 +16,7 @@ export function authenticateToken(req, res, next) {
     }
 
     const token = authHeader.split(' ')[1];
-
+    
     try {
         // Vérification du JWT
         const decoded = jwt.verify(

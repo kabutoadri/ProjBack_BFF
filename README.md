@@ -52,6 +52,7 @@ BFF/
 │   │   └── book.validator.js
 │   │
 │   ├── utils/
+│   │   ├── normalizeText.js
 │   │   └── asyncHandler.js
 │   │
 │   ├── app.js

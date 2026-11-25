@@ -15,7 +15,7 @@ tags:
   - name: Members
     description: Inscription, authentification et gestion des profils des membres
   - name: Books
-    description: Ajout et consultation du catalogue de livres
+    description: Gestion et consultation des livres de la bibliothèque
 
 paths:
   # =========================================
@@ -647,3 +647,64 @@ components:
           type: object
           additionalProperties:
             type: string
+  /api/books/{id}:
+    get:
+      tags:
+        - Books
+      summary: Consulter les détails d'un livre
+      description: Retourne les informations d'un livre ainsi que celles du membre qui l'a ajouté.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant du livre à consulter.
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Livre récupéré avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  book:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      title:
+                        type: string
+                      genre:
+                        type: string
+                      author:
+                        type: string
+                        nullable: true
+                      editor:
+                        type: string
+                        nullable: true
+                      publication:
+                        type: integer
+                        nullable: true
+                      addedBy:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstname:
+                            type: string
+                          lastname:
+                            type: string
+        '400':
+          description: Identifiant du livre invalide.
+        '401':
+          description: Authentification requise ou token invalide.
+        '404':
+          description: Livre introuvable.
+        '500':
+          description: Erreur interne du serveur.
+

@@ -1,10 +1,9 @@
+
 import bcrypt from 'bcrypt';
 import { db_members } from '../models/member.model.js';
 
-// =========================================
-// US-05 - CONSULTATION DU PROFIL
-// =========================================
 
+// CONSULTATION DU PROFIL
 export async function getMemberProfile(memberId) {
 
     const member = await db_members.findById(memberId);
@@ -18,10 +17,7 @@ export async function getMemberProfile(memberId) {
     return member;
 }
 
-// =========================================
-// US-06 - MODIFICATION DU PROFIL
-// =========================================
-
+// MODIFICATION DU PROFIL
 export async function updateMemberProfile(memberId, data) {
 
     // Vérifier que le membre existe
@@ -64,10 +60,8 @@ export async function updateMemberProfile(memberId, data) {
     // Retourner le profil actualisé
     return await db_members.findById(memberId);
 }
-// =========================================
-// US-07 - SUPPRESSION DU COMPTE
-// =========================================
 
+// SUPPRESSION DU COMPTE
 export async function deleteMemberAccount(memberId) {
 
     // Supprimer le compte et ses associations
