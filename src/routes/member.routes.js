@@ -142,10 +142,10 @@ membersRouter.get('/me', authenticateToken, getProfile);
 
 membersRouter.patch('/me', authenticateToken, updateProfile);
 
-export default membersRouter;
-
 // =========================================
 // SUPPRIMER SON COMPTE
 // =========================================
 
 membersRouter.delete('/me', authenticateToken, deleteProfile);
+
+export default membersRouter;

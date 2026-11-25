@@ -1,4 +1,3 @@
-
 import bcrypt from 'bcrypt';
 import { db_members } from '../models/member.model.js';
 

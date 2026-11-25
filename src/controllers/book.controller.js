@@ -1,6 +1,16 @@
-
+import {getAllBooks} from "../services/book.service.js";
 import { validateBookCreation } from '../validators/book.validator.js';
 import { createBookForMember } from '../services/book.service.js';
+
+// Consultations de tous les livres
+export async function getBooks(req, res) {
+    try {
+        const books = await getAllBooks();
+        res.json({books});
+    } catch (error) {
+        res.status(500).json({error: 'Internal server error'});
+    }
+}
 
 // =========================================
 // US-08 - AJOUT D'UN LIVRE

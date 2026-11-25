@@ -1,4 +1,3 @@
-
 import { db_books } from '../models/book.model.js';
 import { normalizeText } from '../utils/normalizeText.js';
 
@@ -113,4 +112,9 @@ export async function createBookForMember(
 
         throw error;
     }
+}
+
+// US-09 – Consulter tous les livres
+export async function getAllBooks() {
+    return await db_books.getAllBooks();
 }
