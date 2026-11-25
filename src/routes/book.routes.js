@@ -1,7 +1,5 @@
 import express from 'express';
-import {authenticateToken} from "../middlewares/auth.middleware.js";
 import {getBooks} from "../controllers/book.controller.js";
-
 import { createBook } from '../controllers/book.controller.js';
 import { authenticateToken } from '../middlewares/auth.middleware.js';
 

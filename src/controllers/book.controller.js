@@ -1,13 +1,16 @@
 import {getAllBooks} from "../services/book.service.js";
+import { validateBookCreation } from '../validators/book.validator.js';
+import { createBookForMember } from '../services/book.service.js';
 
 // Consultations de tous les livres
 export async function getBooks(req, res) {
-    try{
+    try {
         const books = await getAllBooks();
-        res.json({ books });
-
-import { validateBookCreation } from '../validators/book.validator.js';
-import { createBookForMember } from '../services/book.service.js';
+        res.json({books});
+    } catch (error) {
+        res.status(500).json({error: 'Internal server error'});
+    }
+}
 
 // =========================================
 // US-08 - AJOUT D'UN LIVRE
@@ -49,7 +52,6 @@ export async function createBook(req, res) {
         });
 
     } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
 
         console.error('Erreur ajout livre:', error);
 

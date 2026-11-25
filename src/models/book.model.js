@@ -10,6 +10,7 @@ const db_books = {
             INNER JOIN members_has_books
             ON books.id = members_has_books.book_id
             `);
+    },
 
     // Recherche des livres ayant un titre similaire
     findPotentialDuplicates: async (title) => {
