@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './config/database.js';
 import membersRouter from './routes/member.routes.js';
+import booksRouter from './routes/book.routes.js';
 
 // Récupère le chemin complet du fichier app.js.
 const __filename = fileURLToPath(import.meta.url);
@@ -98,6 +99,9 @@ app.get('/api/health', async (req, res) => {
 
 // utilise le router pour gérer les routes liées aux membres
 app.use('/api/members', membersRouter);
+
+// Routes liées aux livres
+app.use('/api/books', booksRouter);
 
 // =========================================
 // GESTION DES ROUTES INEXISTANTES
