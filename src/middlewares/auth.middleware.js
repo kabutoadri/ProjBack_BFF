@@ -1,3 +1,5 @@
+import jwt from 'jsonwebtoken';
+
 // =========================================
 // MIDDLEWARE D'AUTHENTIFICATION
 // =========================================
