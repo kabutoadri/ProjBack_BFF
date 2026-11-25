@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: BFF - Bibliothèque Familiale Forever
-  description: API REST permettant de gérer une bibliothèque familiale partagée et les comptes de ses membres.
+  description: API REST permettant de gérer une bibliothèque familiale partagée, les comptes de ses membres et le catalogue de livres.
   version: 1.0.0
 
 servers:
@@ -14,8 +14,13 @@ tags:
     description: Vérification du fonctionnement de l'API
   - name: Members
     description: Inscription, authentification et gestion des profils des membres
+  - name: Books
+    description: Ajout et consultation du catalogue de livres
 
 paths:
+  # =========================================
+  # HEALTH CHECK
+  # =========================================
   /api/health:
     get:
       tags:
@@ -46,6 +51,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  # =========================================
+  # MEMBERS - INSCRIPTION
+  # =========================================
   /api/members/register:
     post:
       tags:
@@ -95,6 +103,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  # =========================================
+  # MEMBERS - CONNEXION
+  # =========================================
   /api/members/login:
     post:
       tags:
@@ -124,6 +135,7 @@ paths:
                   token:
                     type: string
                     description: Jeton JWT à utiliser pour les routes protégées.
+                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         '400':
           description: Adresse e-mail ou mot de passe manquant.
           content:
@@ -143,6 +155,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  # =========================================
+  # MEMBERS - PROFIL
+  # =========================================
   /api/members/me:
     get:
       tags:
@@ -301,13 +316,123 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  # =========================================
+  # BOOKS - AJOUT D'UN LIVRE (US-08)
+  # =========================================
+  /api/books:
+    post:
+      tags:
+        - Books
+      summary: Ajouter un livre au catalogue
+      description: >-
+        Permet à un membre authentifié d'ajouter un livre au catalogue familial.
+        Le membre créateur est associé automatiquement au livre. Les titres
+        potentiellement similaires sont signalés afin de limiter les doublons.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreation'
+            examples:
+              livreComplet:
+                summary: Ajouter un livre avec toutes ses informations
+                value:
+                  title: Le Petit Prince
+                  genre: Conte
+                  author: Antoine de Saint-Exupéry
+                  editor: Gallimard
+                  publication: 1943
+              livreMinimal:
+                summary: Ajouter un livre avec uniquement les champs obligatoires
+                value:
+                  title: Le Petit Prince
+                  genre: Conte
+      responses:
+        '201':
+          description: Livre ajouté avec succès et associé au membre connecté.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Livre ajouté avec succès.
+                  book:
+                    $ref: '#/components/schemas/Book'
+              example:
+                message: Livre ajouté avec succès.
+                book:
+                  id: 1
+                  title: Le Petit Prince
+                  genre: Conte
+                  author: Antoine de Saint-Exupéry
+                  editor: Gallimard
+                  publication: 1943
+        '400':
+          description: Données invalides, champ obligatoire manquant ou type incorrect.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentification requise ou token invalide ou expiré.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >-
+            Le livre existe déjà dans le catalogue ou des livres similaires ont
+            été détectés. En cas de correspondance potentielle, la réponse
+            contient la liste des livres à examiner. Une confirmation peut être
+            envoyée avec confirmSimilar lors d'une nouvelle tentative.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DuplicateBookResponse'
+                  - $ref: '#/components/schemas/PossibleDuplicatesResponse'
+              examples:
+                doublonExact:
+                  summary: Le livre existe déjà
+                  value:
+                    code: BOOK_ALREADY_EXISTS
+                    error: Ce livre existe déjà dans le catalogue.
+                    existingBook:
+                      id: 1
+                      title: Le Petit Prince
+                      genre: Conte
+                      author: Antoine de Saint-Exupéry
+                      editor: Gallimard
+                      publication: 1943
+                doublonPotentiel:
+                  summary: Des livres similaires ont été détectés
+                  value:
+                    code: POSSIBLE_DUPLICATES
+                    error: Des livres similaires existent déjà dans le catalogue.
+                    possibleDuplicates:
+                      - id: 2
+                        title: Harry Potter à l'école des sorciers
+                        genre: Fantasy
+                        author: J.K. Rowling
+        '500':
+          description: Erreur interne du serveur.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Saisir le JWT obtenu lors de la connexion.
+      description: Saisir le JWT obtenu lors de la connexion. Swagger ajoute automatiquement le préfixe Bearer.
 
   schemas:
     Member:
@@ -404,6 +529,113 @@ components:
           type: string
           format: password
           example: NouveauMotDePasse123
+
+    Book:
+      type: object
+      description: Informations d'un livre enregistré dans le catalogue.
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          maxLength: 45
+          example: Le Petit Prince
+        genre:
+          type: string
+          maxLength: 45
+          example: Conte
+        author:
+          type: string
+          nullable: true
+          maxLength: 45
+          example: Antoine de Saint-Exupéry
+        editor:
+          type: string
+          nullable: true
+          maxLength: 45
+          example: Gallimard
+        publication:
+          type: integer
+          nullable: true
+          example: 1943
+      required:
+        - id
+        - title
+        - genre
+
+    BookCreation:
+      type: object
+      description: Informations nécessaires à l'ajout d'un livre. Le titre et le genre sont obligatoires.
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 45
+          example: Le Petit Prince
+        genre:
+          type: string
+          minLength: 1
+          maxLength: 45
+          example: Conte
+        author:
+          type: string
+          nullable: true
+          maxLength: 45
+          example: Antoine de Saint-Exupéry
+        editor:
+          type: string
+          nullable: true
+          maxLength: 45
+          example: Gallimard
+        publication:
+          type: integer
+          nullable: true
+          minimum: 1901
+          maximum: 2155
+          example: 1943
+        confirmSimilar:
+          type: boolean
+          default: false
+          description: Confirme que les livres similaires proposés sont des ouvrages distincts.
+      required:
+        - title
+        - genre
+
+    DuplicateBookResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: BOOK_ALREADY_EXISTS
+        error:
+          type: string
+          example: Ce livre existe déjà dans le catalogue.
+        existingBook:
+          $ref: '#/components/schemas/Book'
+      required:
+        - code
+        - error
+        - existingBook
+
+    PossibleDuplicatesResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: POSSIBLE_DUPLICATES
+        error:
+          type: string
+          example: Des livres similaires existent déjà dans le catalogue.
+        possibleDuplicates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+      required:
+        - code
+        - error
+        - possibleDuplicates
 
     ErrorResponse:
       type: object

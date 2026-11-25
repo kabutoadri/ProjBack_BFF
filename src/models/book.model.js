@@ -1,3 +1,4 @@
+
 import { pool } from '../config/database.js';
 
 const db_books = {
@@ -10,8 +11,80 @@ const db_books = {
             ON books.id = members_has_books.book_id
             `);
 
+    // Recherche des livres ayant un titre similaire
+    findPotentialDuplicates: async (title) => {
+
+        const [rows] = await pool.execute(
+            `SELECT id, title, genre, author, editor, publication
+             FROM Books
+             WHERE title LIKE CONCAT('%', ?, '%')
+                OR ? LIKE CONCAT('%', title, '%')
+             ORDER BY title
+             LIMIT 20`,
+            [title, title]
+        );
+
         return rows;
     },
-}
+
+    // Création d'un livre et de son association avec un membre
+    createBookWithMember: async (memberId, book) => {
+
+        const connection = await pool.getConnection();
+        let transactionStarted = false;
+
+        try {
+            // Début de la transaction
+            await connection.beginTransaction();
+            transactionStarted = true;
+
+            // Insertion du livre dans le catalogue
+            const [result] = await connection.execute(
+                `INSERT INTO Books
+                (title, genre, author, editor, publication)
+                VALUES (?, ?, ?, ?, ?)`,
+                [
+                    book.title,
+                    book.genre,
+                    book.author,
+                    book.editor,
+                    book.publication
+                ]
+            );
+
+            const bookId = result.insertId;
+
+            // Création de l'association avec le membre
+            await connection.execute(
+                `INSERT INTO Members_has_Books
+                (member_id, book_id)
+                VALUES (?, ?)`,
+                [memberId, bookId]
+            );
+
+            // Validation de la transaction
+            await connection.commit();
+            transactionStarted = false;
+
+            return {
+                id: bookId,
+                ...book
+            };
+
+        } catch (error) {
+
+            // Annulation de la transaction en cas d'erreur
+            if (transactionStarted) {
+                await connection.rollback();
+            }
+
+            throw error;
+
+        } finally {
+            // Libération de la connexion
+            connection.release();
+        }
+    }
+};
 
 export { db_books };
