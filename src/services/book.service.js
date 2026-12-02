@@ -127,3 +127,11 @@ export async function getAllBooks() {
 export async function getBookDetails(bookId) {
     return await db_books.getBookById(bookId);
 }
+
+// =========================================
+// US-11 - SUPPRIMER UN LIVRE
+// =========================================
+
+export async function deleteBook(bookId) {
+    return await db_books.deleteBookById(bookId);
+}

@@ -1,4 +1,4 @@
-import {getAllBooks, getBookDetails, createBookForMember } from '../services/book.service.js';
+import {getAllBooks, getBookDetails, createBookForMember, deleteBook } from '../services/book.service.js';
 import { validateBookCreation } from '../validators/book.validator.js';
 
 // Consultations de tous les livres
@@ -122,6 +122,54 @@ export async function getBookById(req, res) {
 
         console.error('Erreur consultation du livre:', error);
 
+        return res.status(500).json({
+            error: 'Une erreur interne est survenue.'
+        });
+    }
+}
+
+// =========================================
+// US-11 - SUPPRIMER UN LIVRE
+// =========================================
+
+export async function deleteBookById(req, res) {
+    try {
+
+        // Récupération de l'identifiant dans l'URL
+        const bookId = Number(req.params.id);
+
+        // Identifiant du membre connecté
+        const memberId = req.user.id;
+
+        // Vérification de l'identifiant
+        if (!Number.isSafeInteger(bookId) || bookId <= 0) {
+            return res.status(400).json({
+                error: 'Identifiant du livre invalide.'
+            });
+        }
+
+        // Vérification que le livre éxiste
+        const book = await getBookDetails(bookId);
+
+        if (!book) {
+            return res.status(404).json({
+                error: 'Livre introuvable.'
+            })
+        }
+
+        // Vérification que le membre est propriétaire du livre à supprimer
+        if (book.addedById !== memberId) {
+            return res.status(403).json({
+                error: 'Vous n\'êtes pas propriétaire de ce livre.'
+            });
+        }
+
+        let deletedBook = await deleteBook(bookId);
+        if (deletedBook.success) {
+            res.json({ message: 'Livre supprimé' });
+        }
+
+    }catch (error) {
         return res.status(500).json({
             error: 'Une erreur interne est survenue.'
         });

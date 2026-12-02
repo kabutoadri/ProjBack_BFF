@@ -6,10 +6,13 @@ const db_books = {
         // Récupération d'un membre par son adresse e-mail
     getAllBooks: async () => {
         const [rows] = await pool.execute(`
-            SELECT books.*, members_has_books.member_id
+            SELECT
+                books.*, members.id AS addedById, members.firstname, members.lastname
             FROM books
-            INNER JOIN members_has_books
-            ON books.id = members_has_books.book_id
+            LEFT JOIN members_has_books
+                ON books.id = members_has_books.book_id
+            LEFT JOIN members
+                ON members_has_books.member_id = members.id
             `);
             return rows;
     },
@@ -108,6 +111,50 @@ const db_books = {
             throw error;
 
         } finally {
+            // Libération de la connexion
+            connection.release();
+        }
+    },
+
+    // Suppression d'un livre
+    // Suppression d'un livre disponible
+    deleteBookById: async (id) => {
+
+        const connection = await pool.getConnection();
+
+        try {
+
+            // Début de la transaction
+            await connection.beginTransaction();
+
+            // Suppression des associations entre le livre et les membres
+            await connection.execute(
+                'DELETE FROM members_has_books WHERE book_id = ?',
+                [id]
+            );
+
+            // Suppression du livre
+            const [result] = await connection.execute(
+                'DELETE FROM books WHERE id = ?',
+                [id]
+            );
+
+            // Validation de la transaction
+            await connection.commit();
+
+            return {
+                success: result.affectedRows > 0
+            };
+
+        } catch (error) {
+
+            // Annulation de la transaction en cas d'erreur
+            await connection.rollback();
+
+            throw error;
+
+        } finally {
+
             // Libération de la connexion
             connection.release();
         }
