@@ -317,7 +317,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 
   # =========================================
-  # BOOKS - AJOUT D'UN LIVRE (US-08)
+  # BOOKS
   # =========================================
   /api/books:
     post:
@@ -425,6 +425,139 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Books
+      summary: Consulter tous les livres
+      description: >-
+        Permet à un membre authentifié de consulter tous les livres
+        du catalogue avec les informations de leur propriétaire.
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Liste des livres récupérée avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  books:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AllBooks'
+                required:
+                  - books
+              example:
+                books:
+                  - id: 2
+                    title: Harry Potter à l'école des sorciers
+                    genre: Fantasy
+                    author: J.K. Rowling
+                    editor: Bloomsbury
+                    publication: 1997
+                    addedById: 2
+                    firstname: Adriano
+                    lastname: Alves Morais
+                  - id: 3
+                    title: Le Hobbit
+                    genre: Fantasy
+                    author: J. R. R. Tolkien
+                    editor: Houghton Mifflin Harcourt
+                    publication: 1937
+                    addedById: 3
+                    firstname: Marc
+                    lastname: Schilter
+        '401':
+          description: Authentification requise ou token invalide ou expiré.
+        '500':
+          description: Une erreur interne est survenue.
+
+  # Accès au livre via l'ID
+  /api/books/{id}:
+    get:
+      tags:
+        - Books
+      summary: Consulter les détails d'un livre
+      description: Retourne les informations d'un livre ainsi que celles du membre qui l'a ajouté.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant du livre à consulter.
+          schema:
+            type: integer
+            minimum: 1
+          example: 2
+      responses:
+        '200':
+          description: Livre récupéré avec succès.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  book:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Book'
+                required:
+                  - book
+                example:
+                  id: 2
+                  title: Harry Potter à l'école des sorciers
+                  genre: Fantasy
+                  author: J.K. Rowling
+                  editor: Bloomsbury
+                  publication: 1997
+                  addedById: 2
+                  firstname: Adriano
+                  lastname: Alves Morais
+        '400':
+          description: Identifiant du livre invalide.
+        '401':
+          description: Authentification requise ou token invalide.
+        '404':
+          description: Livre introuvable.
+        '500':
+          description: Erreur interne du serveur.
+
+    delete:
+      tags:
+        - Books
+      summary: Suppression d'un livre
+      description: Supprime un livre avec son ID. Seul le propriétaire peu supprimer son livre.
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant du livre à supprimer.
+          schema:
+            type: integer
+            minimum: 1
+          example: 2
+      responses:
+        '200':
+          description: Livre supprimé
+          content:
+            application/json:
+                example:
+                  message: Livre supprimé
+        '400':
+          description: Identifiant du livre invalide.
+        '401':
+          description: Authentification requise ou token invalide.
+        '403':
+          description: Vous n'êtes pas propriétaire de ce livre.
+        '404':
+          description: Livre introuvable.
+        '500':
+          description: Erreur interne du serveur.
+
 
 components:
   securitySchemes:
@@ -529,6 +662,29 @@ components:
           type: string
           format: password
           example: NouveauMotDePasse123
+
+    AllBooks:
+      description: Informations d'un livre et du membre qui l'a ajouté.
+      allOf:
+        - $ref: '#/components/schemas/Book'
+        - type: object
+          properties:
+            addedById:
+              type: integer
+              description: Identifiant du membre ayant ajouté le livre.
+              example: 2
+            firstname:
+              type: string
+              maxLength: 45
+              example: Adriano
+            lastname:
+              type: string
+              maxLength: 45
+              example: Alves Morais
+          required:
+            - addedById
+            - firstname
+            - lastname
 
     Book:
       type: object
@@ -647,64 +803,4 @@ components:
           type: object
           additionalProperties:
             type: string
-  /api/books/{id}:
-    get:
-      tags:
-        - Books
-      summary: Consulter les détails d'un livre
-      description: Retourne les informations d'un livre ainsi que celles du membre qui l'a ajouté.
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: Identifiant du livre à consulter.
-          schema:
-            type: integer
-            minimum: 1
-          example: 1
-      responses:
-        '200':
-          description: Livre récupéré avec succès.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  book:
-                    type: object
-                    properties:
-                      id:
-                        type: integer
-                      title:
-                        type: string
-                      genre:
-                        type: string
-                      author:
-                        type: string
-                        nullable: true
-                      editor:
-                        type: string
-                        nullable: true
-                      publication:
-                        type: integer
-                        nullable: true
-                      addedBy:
-                        type: object
-                        properties:
-                          id:
-                            type: integer
-                          firstname:
-                            type: string
-                          lastname:
-                            type: string
-        '400':
-          description: Identifiant du livre invalide.
-        '401':
-          description: Authentification requise ou token invalide.
-        '404':
-          description: Livre introuvable.
-        '500':
-          description: Erreur interne du serveur.
 

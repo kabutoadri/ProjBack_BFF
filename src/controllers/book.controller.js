@@ -7,7 +7,7 @@ export async function getBooks(req, res) {
         const books = await getAllBooks();
         res.json({books});
     } catch (error) {
-        res.status(500).json({error: 'Internal server error'});
+        res.status(500).json({error: 'Une erreur interne est survenue.'});
     }
 }
 

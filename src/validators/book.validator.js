@@ -1,4 +1,4 @@
-
+// Critères de validation pour la création de livres
 export function validateBookCreation(data) {
 
     const errors = {};
