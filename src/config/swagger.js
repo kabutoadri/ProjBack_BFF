@@ -1,5 +1,6 @@
 import swaggerJsdoc from 'swagger-jsdoc'
 
+// Contiens les options swagger-jsdoc
 const Options = {
     definition: {
         openapi: '3.0.4',

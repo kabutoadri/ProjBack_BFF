@@ -1,11 +1,7 @@
-
-import {
-    getMemberProfile,
-    updateMemberProfile
-} from '../services/member.service.js';
-
+import {getMemberProfile, updateMemberProfile} from '../services/member.service.js';
 import { validateProfileUpdate } from '../validators/member.validator.js';
 import { deleteMemberAccount } from '../services/member.service.js';
+
 // CONSULTATION DU PROFIL
 export async function getProfile(req, res) {
 

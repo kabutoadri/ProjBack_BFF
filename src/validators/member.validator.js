@@ -1,6 +1,3 @@
-
-import validator from 'node:util';
-
 // Validation du format de l'email
 function isValidEmail(email) {
     if (typeof email !== 'string') {

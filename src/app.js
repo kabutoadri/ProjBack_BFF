@@ -1,17 +1,9 @@
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
-import {openApiSpecification} from './swagger.js'
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {openApiSpecification} from './config/swagger.js'
 import membersRouter from './routes/member.routes.js';
 import booksRouter from './routes/book.routes.js';
-import healthRouter from "./routes/health.toutes.js";
-
-// Récupère le chemin complet du fichier app.js.
-const __filename = fileURLToPath(import.meta.url);
-
-// Récupère le dossier contenant app.js.
-const __dirname = path.dirname(__filename);
+import healthRouter from "./routes/health.routes.js";
 
 // Initialisation d'Express
 const app = express();
@@ -34,7 +26,6 @@ app.use('/api/health', healthRouter);
 
 // =========================================
 // ROUTES API
-// Les routes seront ajoutées ici.
 // =========================================
 
 // utilise le router pour gérer les routes liées aux membres

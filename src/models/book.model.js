@@ -3,7 +3,7 @@ import { pool } from '../config/database.js';
 
 const db_books = {
 
-        // Récupération d'un membre par son adresse e-mail
+    // Récupération d'un membre par son adresse e-mail
     getAllBooks: async () => {
         const [rows] = await pool.execute(`
             SELECT
@@ -16,9 +16,9 @@ const db_books = {
             `);
             return rows;
     },
- 
 
- // =========================================
+
+// =========================================
 // US-10 - CONSULTER LES DETAILS D'UN LIVRE
 // =========================================
 
@@ -41,7 +41,8 @@ const db_books = {
 
         return rows[0] || null;
     },
-            // Recherche des livres ayant un titre similaire
+
+    // Recherche des livres ayant un titre similaire
     findPotentialDuplicates: async (title) => {
 
         const [rows] = await pool.execute(
@@ -66,7 +67,6 @@ const db_books = {
         try {
             // Début de la transaction
             await connection.beginTransaction();
-            transactionStarted = true;
 
             // Insertion du livre dans le catalogue
             const [result] = await connection.execute(
@@ -94,8 +94,6 @@ const db_books = {
 
             // Validation de la transaction
             await connection.commit();
-            transactionStarted = false;
-
             return {
                 id: bookId,
                 ...book
@@ -116,7 +114,6 @@ const db_books = {
         }
     },
 
-    // Suppression d'un livre
     // Suppression d'un livre disponible
     deleteBookById: async (id) => {
 
